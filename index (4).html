@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>SSAHÃO | Balanceamento de Estoque</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{--bg:#f3f5f8;--surface:#fff;--surface-2:#f8fafc;--text:#182230;--muted:#667085;--line:#e4e8ef;--navy:#17253b;--navy-2:#243c5a;--accent:#2b6cb0;--accent-soft:#e8f1fb;--green:#16845b;--green-soft:#e7f6ef;--orange:#b76b13;--orange-soft:#fff3df;--red:#ba4545;--red-soft:#fdecec;--shadow:0 8px 28px rgba(17,35,58,.06)}
+    body.dark{--bg:#111821;--surface:#192431;--surface-2:#202e3e;--text:#e7edf5;--muted:#9eacbc;--line:#304152;--navy:#0e1722;--navy-2:#1a2b3e;--accent:#7cb4ec;--accent-soft:#203b57;--green:#61c79a;--green-soft:#193d31;--orange:#efb45d;--orange-soft:#46341d;--red:#f18c8c;--red-soft:#482829;--shadow:0 8px 28px rgba(0,0,0,.18)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1500px;margin:0 auto;padding:24px 28px 48px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{height:44px;width:44px;display:grid;place-items:center;border-radius:12px;background:var(--navy);color:#fff;font-size:15px;font-weight:800;letter-spacing:-1px}.brand-name{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--text)}.brand-sub{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}.top-actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:9px 13px;font-weight:650;display:inline-flex;align-items:center;gap:8px}.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}.hero{background:linear-gradient(115deg,var(--navy),var(--navy-2));color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:22px;box-shadow:var(--shadow)}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a9bed5;font-weight:800}.hero h1{font-size:28px;line-height:1.15;margin:7px 0 7px;letter-spacing:-.035em}.hero p{color:#d1dbe6;margin:0;font-size:13px}.hero-meta{text-align:right;min-width:180px;color:#c4d1df;font-size:12px}.status-pill{display:inline-flex;gap:7px;align-items:center;border:1px solid rgba(255,255,255,.2);border-radius:100px;padding:6px 10px;color:#e3edf8;margin-bottom:9px}.status-dot{width:7px;height:7px;background:#e2a14a;border-radius:50%}.status-dot.ok{background:#5ed1a0}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.kpi,.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.kpi{padding:17px 18px}.kpi-label{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.kpi-value{font-size:29px;font-weight:800;letter-spacing:-.04em;margin:7px 0 2px;font-variant-numeric:tabular-nums}.kpi-note{font-size:11px;color:var(--muted)}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:15px;margin-bottom:18px}.panel{padding:18px 20px}.panel-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:15px}.panel h2{font-size:15px;margin:0;font-weight:800;letter-spacing:-.015em}.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}.small-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}.bar-block{margin:15px 0}.bar-title{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:7px}.bar-title strong{font-variant-numeric:tabular-nums}.track{height:11px;border-radius:99px;background:var(--surface-2);overflow:hidden;display:flex}.track .cap{height:100%;background:#3578b8}.track .as{height:100%;background:#c68a3a}.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:11px}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.cap{background:#3578b8}.dot.as{background:#c68a3a}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center}.setting{padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.setting strong{font-size:13px}.setting p{color:var(--muted);font-size:11px;margin:5px 0 0}.range{width:100%;accent-color:var(--accent)}.ratio-note{color:var(--muted);font-size:11px;margin-top:12px}.filters{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(4,minmax(130px,1fr));gap:9px;margin:15px 0}.control{width:100%;height:39px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);padding:0 11px;outline:none}.control:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.input-wrap{position:relative}.input-wrap .control{padding-left:34px}.search-icon{position:absolute;left:12px;top:10px;color:var(--muted)}.table-panel{padding:0;overflow:hidden}.table-top{padding:18px 20px 0}.table-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 12px}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:7px 10px;font-size:11px;font-weight:750}.tab.active{background:var(--accent-soft);color:var(--accent);border-color:transparent}.table-wrap{overflow:auto;border-top:1px solid var(--line)}table{border-collapse:collapse;width:100%;min-width:1100px}th{position:sticky;top:0;background:var(--surface-2);z-index:1;text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:12px 11px;white-space:nowrap}td{padding:12px 11px;border-top:1px solid var(--line);font-size:12px;vertical-align:middle}tbody tr:hover{background:var(--surface-2)}.sku{font-weight:800;white-space:nowrap}.sku-sub{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:2px}.desc{min-width:220px;max-width:360px}.desc strong{display:block;font-size:12px;max-width:360px;white-space:normal}.desc small{color:var(--muted);display:block;margin-top:3px}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.move{font-weight:800;color:var(--accent);white-space:nowrap}.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap}.badge.go{color:var(--green);background:var(--green-soft)}.badge.hold{color:var(--muted);background:var(--surface-2)}.badge.critical{color:var(--orange);background:var(--orange-soft)}.badge.none{color:var(--red);background:var(--red-soft)}.direction{font-size:11px;font-weight:800;white-space:nowrap}.direction.capas{color:#a2641d}.direction.ascap{color:#3578b8}.empty{padding:42px 16px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}.table-foot{border-top:1px solid var(--line);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:11px}.pager{display:flex;gap:6px;align-items:center}.pager button{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:6px 9px;border-radius:7px}.pager button:disabled{opacity:.45;cursor:not-allowed}.rules{margin-top:17px;padding:15px 18px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px}.rules h3{font-size:12px;margin:0 0 9px}.rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 18px}.rule{display:flex;gap:8px;color:var(--muted);font-size:11px}.rule b{color:var(--text)}.footer{display:flex;justify-content:space-between;gap:12px;margin:15px 2px 0;color:var(--muted);font-size:10px}.hidden{display:none!important}.toast{position:fixed;right:24px;bottom:24px;background:var(--navy);color:white;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:10;max-width:360px;font-size:12px}.loading{opacity:.65;pointer-events:none}
+    @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .input-wrap{grid-column:span 2}.rules-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){.app{padding:15px 12px 28px}.topbar{align-items:flex-start}.brand-sub{font-size:9px}.top-actions{flex-direction:column;align-items:stretch}.top-actions .btn{justify-content:center}.hero{padding:19px;display:block}.hero h1{font-size:24px}.hero-meta{text-align:left;margin-top:17px}.kpis{gap:8px}.kpi{padding:13px}.kpi-value{font-size:24px}.kpi-label{font-size:9px}.panel{padding:15px}.settings-grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.filters .input-wrap{grid-column:auto}.table-top{padding:15px 12px 0}.table-foot{align-items:flex-start;flex-direction:column}.rules-grid{grid-template-columns:1fr}.footer{flex-direction:column}.brand-mark{width:38px;height:38px}}
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div><div class="brand-name">SSAHÃO LOGÍSTICA</div><div class="brand-sub">Controle de distribuição</div></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="themeBtn" type="button">☾ Tema escuro</button>
+        <button class="btn primary" id="refreshBtn" type="button">↻ Atualizar base</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Controle de distribuição</div>
+        <h1>Balanceamento de estoque</h1>
+        <p>Recomendações de transferência entre Captação e AS, com proteção de saldo mínimo.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="status-pill"><span class="status-dot" id="connectionDot"></span><span id="connectionText">Aguardando conexão com a planilha</span></div>
+        <div id="updatedAt">Base ainda não consultada</div>
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Indicadores">
+      <article class="kpi"><div class="kpi-label">SKUs analisados</div><div class="kpi-value" id="kpiTotal">—</div><div class="kpi-note">Registros da aba principal</div></article>
+      <article class="kpi"><div class="kpi-label">Com movimentação sugerida</div><div class="kpi-value" id="kpiMoves">—</div><div class="kpi-note">Produtos fora da margem definida</div></article>
+      <article class="kpi"><div class="kpi-label">Unidades a movimentar</div><div class="kpi-value" id="kpiUnits">—</div><div class="kpi-note">Total de unidades recomendadas</div></article>
+      <article class="kpi"><div class="kpi-label">Estoque zerado em um local</div><div class="kpi-value" id="kpiCritical">—</div><div class="kpi-note">Itens com saldo total maior que 1</div></article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="panel">
+        <div class="panel-head"><div><h2>Distribuição dos produtos com sugestão</h2><div class="panel-sub">Comparação das unidades antes e depois das movimentações recomendadas.</div></div><span class="small-label">Meta 60 / 40</span></div>
+        <div class="bar-block"><div class="bar-title"><span>Estoque atual</span><strong id="currentPercent">—</strong></div><div class="track"><div class="cap" id="currentCapBar" style="width:60%"></div><div class="as" id="currentAsBar" style="width:40%"></div></div></div>
+        <div class="bar-block"><div class="bar-title"><span>Após as sugestões</span><strong id="projectedPercent">—</strong></div><div class="track"><div class="cap" id="projectedCapBar" style="width:60%"></div><div class="as" id="projectedAsBar" style="width:40%"></div></div></div>
+        <div class="legend"><span><i class="dot cap"></i>Captação</span><span><i class="dot as"></i>AS</span><span id="chartVolume">Aguardando dados</span></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><div><h2>Critério de balanceamento</h2><div class="panel-sub">A proporção é fixa; a tolerância define quando a diferença é relevante.</div></div></div>
+        <div class="settings-grid">
+          <div class="setting"><div class="setting-row"><strong>Captação</strong><b>60%</b></div><div class="track"><div class="cap" style="width:100%"></div></div><p>Participação desejada no estoque de cada SKU.</p></div>
+          <div class="setting"><div class="setting-row"><strong>AS</strong><b>40%</b></div><div class="track"><div class="as" style="width:100%"></div></div><p>Participação desejada no estoque de cada SKU.</p></div>
+        </div>
+        <div class="setting" style="margin-top:12px">
+          <div class="setting-row"><strong>Diferença mínima para sugerir ajuste</strong><strong id="toleranceValue">20 p.p.</strong></div>
+          <input class="range" id="tolerance" type="range" min="5" max="35" step="1" value="20">
+          <p>Com 20 p.p., por exemplo, AS em 20% ou menos, ou em 60% ou mais da quantidade total, já pode gerar sugestão. O limite é ajustável.</p>
+        </div>
+        <div class="ratio-note">A quantidade transferida é calculada para aproximar o SKU da divisão 60/40, respeitando os limites de saldo.</div>
+      </article>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="table-top">
+        <div class="panel-head"><div><h2>Plano de movimentação</h2><div class="panel-sub">O painel calcula sugestões; a transferência deve ser conferida e realizada no processo operacional.</div></div><button class="btn primary" id="exportBtn" type="button" disabled>⇩ Exportar Excel</button></div>
+        <div class="filters">
+          <div class="input-wrap"><span class="search-icon">⌕</span><input class="control" id="search" type="search" placeholder="Buscar SKU, DE/PARA ou descrição"></div>
+          <select class="control" id="lineFilter"><option value="">Todas as linhas</option></select>
+          <select class="control" id="classFilter"><option value="">Todas as classes</option></select>
+          <select class="control" id="phaseFilter"><option value="">Todas as fases</option></select>
+          <select class="control" id="statusFilter"><option value="suggested">Com sugestão</option><option value="all">Todos os produtos</option><option value="critical">Estoque zerado em um local</option><option value="none">Sem movimentação</option></select>
+        </div>
+        <div class="table-tools">
+          <div class="tabs" id="directionTabs">
+            <button class="tab active" data-direction="all" type="button">Todas as sugestões</button>
+            <button class="tab" data-direction="CAP → AS" type="button">CAP → AS</button>
+            <button class="tab" data-direction="AS → CAP" type="button">AS → CAP</button>
+          </div>
+          <div class="small-label" id="resultCount">0 produtos</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>SKU / DE-PARA</th><th>Produto</th><th class="num">Total</th><th class="num">Captação</th><th class="num">AS</th><th>Ação recomendada</th><th class="num">Qtd.</th><th class="num">CAP projetada</th><th class="num">AS projetado</th><th class="num">Desvio atual</th>
+          </tr></thead>
+          <tbody id="tableBody"><tr><td colspan="10"><div class="empty"><strong>Aguardando leitura da base</strong>Conecte o painel à planilha para carregar os produtos.</div></td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span id="pageInfo">—</span><div class="pager"><button id="prevBtn" type="button" disabled>Anterior</button><span id="pageNumber">1 / 1</span><button id="nextBtn" type="button" disabled>Próxima</button></div></div>
+    </section>
+
+    <section class="rules">
+      <h3>Regras aplicadas às sugestões</h3>
+      <div class="rules-grid">
+        <div class="rule"><b>1.</b><span>Meta de distribuição: <b>60% Captação / 40% AS</b>.</span></div>
+        <div class="rule"><b>2.</b><span>Se o estoque total do SKU for de apenas <b>1 unidade</b>, nenhuma movimentação é sugerida.</span></div>
+        <div class="rule"><b>3.</b><span>A origem mantém pelo menos <b>1 unidade</b> após a transferência.</span></div>
+        <div class="rule"><b>4.</b><span>Itens dentro da tolerância definida não recebem sugestão de ajuste.</span></div>
+        <div class="rule"><b>5.</b><span>Se um local estiver zerado e houver mais de 1 unidade no total, o sistema pode sugerir abastecê-lo.</span></div>
+        <div class="rule"><b>6.</b><span>Quando <b>Captação e AS tiverem 50 unidades ou mais cada</b>, não será sugerida movimentação, mesmo que exista diferença percentual.</span></div>
+        <div class="rule"><b>7.</b><span>Nenhum saldo da planilha é alterado automaticamente. A exportação contém o plano sugerido.</span></div>
+      </div>
+    </section>
+    <div class="footer"><span>Fonte de dados: aba BALANCEAMENTO DE ESTOQUE.</span><span>As sugestões são calculadas a partir dos saldos consultados.</span></div>
+  </main>
+  <div class="toast hidden" id="toast" role="status"></div>
+
+  <script>
+    // Depois de publicar o Code.gs como Aplicativo da Web, cole aqui a URL terminada em /exec.
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxdvB_kFEdkHSftVsEn0jhTeuwcL_8LrkWqL5-iQp6tzTHcg9osTNrEuVEdjTSEUXQwgg/exec';
+    const TARGET_CAP = 0.60;
+    const TARGET_AS = 0.40;
+    // Se cada local tiver pelo menos 50 unidades, não sugerir transferência.
+    const MIN_STOCK_BOTH_LOCATIONS = 50;
+    const PAGE_SIZE = 50;
+
+    let baseData = [];
+    let analyzed = [];
+    let currentPage = 1;
+    let direction = 'all';
+    let currentRows = [];
+    let updatedAt = null;
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+    const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+
+    function number(value) {
+      if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+      let s = String(value ?? '').trim().replace(/\s/g, '').replace(/R\$/gi, '');
+      if (!s || s === '-') return 0;
+      if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+      else if (s.includes(',')) s = s.replace(',', '.');
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function analyzeProduct(product, tolerancePP) {
+      const as = Math.max(0, Math.floor(number(product.saldoAS)));
+      const cap = Math.max(0, Math.floor(number(product.saldoCaptacao)));
+      const total = as + cap; // Calculado pelos dois saldos, não pelo total informativo da planilha.
+      const asShare = total ? (as / total) * 100 : 0;
+      const deviation = total ? Math.abs(asShare - 40) : 0;
+      const base = {
+        ...product,
+        saldoAS: as,
+        saldoCaptacao: cap,
+        totalCalculado: total,
+        participacaoAS: asShare,
+        desvioPP: deviation,
+        quantidadeMovimentar: 0,
+        origem: '',
+        destino: '',
+        capProjetada: cap,
+        asProjetado: as,
+        sugerido: false,
+        critico: total > 1 && (as === 0 || cap === 0),
+        status: 'hold',
+        motivo: ''
+      };
+
+      if (total === 0) {
+        base.status = 'none';
+        base.motivo = 'Sem saldo disponível nos dois locais.';
+        return base;
+      }
+      if (total === 1) {
+        base.status = 'hold';
+        base.motivo = 'Quantidade insuficiente para movimentação.';
+        return base;
+      }
+      if (cap >= MIN_STOCK_BOTH_LOCATIONS && as >= MIN_STOCK_BOTH_LOCATIONS) {
+        base.status = 'hold';
+        base.motivo = 'Captação e AS possuem 50 unidades ou mais cada; não é necessário sugerir movimentação.';
+        return base;
+      }
+      if (deviation < tolerancePP) {
+        base.status = 'hold';
+        base.motivo = 'Distribuição dentro da tolerância definida.';
+        return base;
+      }
+
+      const capAlvo = Math.max(1, Math.min(total - 1, Math.round(total * TARGET_CAP)));
+      const asAlvo = total - capAlvo;
+      let quantidade = 0;
+      let origem = '';
+      let destino = '';
+
+      if (cap > capAlvo) {
+        origem = 'CAP';
+        destino = 'AS';
+        quantidade = Math.min(cap - capAlvo, Math.max(0, cap - 1));
+      } else if (as > asAlvo) {
+        origem = 'AS';
+        destino = 'CAP';
+        quantidade = Math.min(as - asAlvo, Math.max(0, as - 1));
+      }
+
+      if (quantidade < 1) {
+        base.status = 'hold';
+        base.motivo = 'Não há quantidade movimentável sem zerar o estoque de origem.';
+        return base;
+      }
+
+      base.quantidadeMovimentar = quantidade;
+      base.origem = origem;
+      base.destino = destino;
+      base.sugerido = true;
+      base.status = 'go';
+      base.capProjetada = cap + (destino === 'CAP' ? quantidade : -quantidade);
+      base.asProjetado = as + (destino === 'AS' ? quantidade : -quantidade);
+      base.motivo = 'Diferença de ' + pct.format(deviation) + ' p.p. em relação à meta da AS.';
+      return base;
+    }
+
+    function runAnalysis() {
+      const tolerance = Number($('tolerance').value);
+      analyzed = baseData.map(p => analyzeProduct(p, tolerance));
+      updateDashboard();
+      updateFilters();
+      applyFilters();
+    }
+
+    function uniqueValues(key) {
+      return [...new Set(baseData.map(p => String(p[key] || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    }
+
+    function fillSelect(id, values, firstLabel) {
+      const el = $(id);
+      const selected = el.value;
+      el.innerHTML = `<option value="">${firstLabel}</option>` + values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (values.includes(selected)) el.value = selected;
+    }
+
+    function updateFilters() {
+      fillSelect('lineFilter', uniqueValues('linhaProduto'), 'Todas as linhas');
+      fillSelect('classFilter', uniqueValues('classe'), 'Todas as classes');
+      fillSelect('phaseFilter', uniqueValues('faseProduto'), 'Todas as fases');
+    }
+
+    function applyFilters() {
+      const search = $('search').value.trim().toLocaleLowerCase('pt-BR');
+      const line = $('lineFilter').value;
+      const cls = $('classFilter').value;
+      const phase = $('phaseFilter').value;
+      const status = $('statusFilter').value;
+
+      currentRows = analyzed.filter(p => {
+        const haystack = [p.sku, p.dePara, p.descricao].join(' ').toLocaleLowerCase('pt-BR');
+        if (search && !haystack.includes(search)) return false;
+        if (line && p.linhaProduto !== line) return false;
+        if (cls && p.classe !== cls) return false;
+        if (phase && p.faseProduto !== phase) return false;
+        if (status === 'suggested' && !p.sugerido) return false;
+        if (status === 'critical' && !p.critico) return false;
+        if (status === 'none' && p.sugerido) return false;
+        if (direction !== 'all' && (!p.sugerido || `${p.origem} → ${p.destino}` !== direction)) return false;
+        return true;
+      });
+      currentRows.sort((a,b) => (Number(b.sugerido)-Number(a.sugerido)) || (b.quantidadeMovimentar-a.quantidadeMovimentar) || String(a.sku).localeCompare(String(b.sku), 'pt-BR'));
+      currentPage = 1;
+      renderTable();
+    }
+
+    function renderTable() {
+      const totalPages = Math.max(1, Math.ceil(currentRows.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageRows = currentRows.slice(start, start + PAGE_SIZE);
+      $('resultCount').textContent = fmt.format(currentRows.length) + ' produtos';
+      $('pageInfo').textContent = currentRows.length ? `Exibindo ${fmt.format(start + 1)}–${fmt.format(Math.min(start + PAGE_SIZE, currentRows.length))} de ${fmt.format(currentRows.length)}` : 'Nenhum produto encontrado';
+      $('pageNumber').textContent = `${currentPage} / ${totalPages}`;
+      $('prevBtn').disabled = currentPage <= 1;
+      $('nextBtn').disabled = currentPage >= totalPages;
+
+      if (!pageRows.length) {
+        $('tableBody').innerHTML = '<tr><td colspan="10"><div class="empty"><strong>Nenhum produto encontrado</strong>Altere os filtros ou atualize a base para consultar novamente.</div></td></tr>';
+        return;
+      }
+      $('tableBody').innerHTML = pageRows.map(p => {
+        const action = p.sugerido ? `${p.origem} → ${p.destino}` : '—';
+        const badge = p.sugerido
+          ? '<span class="badge go">Sugerido</span>'
+          : p.totalCalculado === 0
+            ? '<span class="badge none">Sem saldo</span>'
+            : p.critico
+              ? '<span class="badge critical">Local zerado</span>'
+              : (p.motivo || '').startsWith('Captação e AS possuem 50 unidades ou mais cada')
+                ? '<span class="badge hold" title="Os dois locais possuem estoque mínimo suficiente">Estoque suficiente</span>'
+                : '<span class="badge hold">Sem ajuste</span>';
+        const directionClass = p.origem === 'CAP' ? 'direction capas' : 'direction ascap';
+        const depara = p.dePara && p.dePara !== '-' ? `<span class="sku-sub">DE/PARA: ${escapeHtml(p.dePara)}</span>` : '';
+        const meta = [p.linhaProduto, p.classe, p.faseProduto].filter(Boolean).join(' · ');
+        return `<tr>
+          <td><span class="sku">${escapeHtml(p.sku || '—')}</span>${depara}</td>
+          <td class="desc"><strong>${escapeHtml(p.descricao || 'Sem descrição')}</strong><small>${escapeHtml(meta)}</small></td>
+          <td class="num">${fmt.format(p.totalCalculado)}</td>
+          <td class="num">${fmt.format(p.saldoCaptacao)}</td>
+          <td class="num">${fmt.format(p.saldoAS)}</td>
+          <td>${p.sugerido ? `<span class="${directionClass}">${action}</span>` : badge}</td>
+          <td class="num move">${p.sugerido ? fmt.format(p.quantidadeMovimentar) : '—'}</td>
+          <td class="num">${p.sugerido ? fmt.format(p.capProjetada) : '—'}</td>
+          <td class="num">${p.sugerido ? fmt.format(p.asProjetado) : '—'}</td>
+          <td class="num">${p.totalCalculado ? pct.format(p.desvioPP) + ' p.p.' : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateDashboard() {
+      const recommended = analyzed.filter(p => p.sugerido);
+      const totalUnits = recommended.reduce((s,p) => s + p.quantidadeMovimentar, 0);
+      const critical = analyzed.filter(p => p.critico).length;
+      $('kpiTotal').textContent = fmt.format(analyzed.length);
+      $('kpiMoves').textContent = fmt.format(recommended.length);
+      $('kpiUnits').textContent = fmt.format(totalUnits);
+      $('kpiCritical').textContent = fmt.format(critical);
+
+      const currentCap = recommended.reduce((s,p) => s + p.saldoCaptacao, 0);
+      const currentAS = recommended.reduce((s,p) => s + p.saldoAS, 0);
+      const plannedCap = recommended.reduce((s,p) => s + p.capProjetada, 0);
+      const plannedAS = recommended.reduce((s,p) => s + p.asProjetado, 0);
+      const currentTotal = currentCap + currentAS;
+      const plannedTotal = plannedCap + plannedAS;
+      const currentCapPct = currentTotal ? currentCap/currentTotal*100 : 0;
+      const currentAsPct = currentTotal ? currentAS/currentTotal*100 : 0;
+      const plannedCapPct = plannedTotal ? plannedCap/plannedTotal*100 : 0;
+      const plannedAsPct = plannedTotal ? plannedAS/plannedTotal*100 : 0;
+      $('currentCapBar').style.width = currentCapPct + '%';
+      $('currentAsBar').style.width = currentAsPct + '%';
+      $('projectedCapBar').style.width = plannedCapPct + '%';
+      $('projectedAsBar').style.width = plannedAsPct + '%';
+      $('currentPercent').textContent = `CAP ${pct.format(currentCapPct)}% / AS ${pct.format(currentAsPct)}%`;
+      $('projectedPercent').textContent = `CAP ${pct.format(plannedCapPct)}% / AS ${pct.format(plannedAsPct)}%`;
+      $('chartVolume').textContent = fmt.format(plannedTotal) + ' unidades nos produtos sugeridos';
+      $('exportBtn').disabled = analyzed.length === 0;
+    }
+
+    function jsonp(url) {
+      return new Promise((resolve, reject) => {
+        const callbackName = '__balanceamento_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let done = false;
+        const finish = (fn, value) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+          script.remove();
+          fn(value);
+        };
+        window[callbackName] = (data) => finish(resolve, data);
+        script.onerror = () => finish(reject, new Error('Não foi possível acessar a API. Verifique o link e as permissões de publicação.'));
+        const separator = API_URL.includes('?') ? '&' : '?';
+        script.src = API_URL + separator + 'acao=balanceamento&callback=' + encodeURIComponent(callbackName) + '&_=' + Date.now();
+        const timer = setTimeout(() => finish(reject, new Error('Tempo esgotado ao consultar a planilha.')), 20000);
+        document.head.appendChild(script);
+      });
+    }
+
+    async function refreshData() {
+      if (!API_URL || API_URL.includes('COLE_AQUI')) {
+        showToast('Antes de atualizar, cole a URL do Aplicativo da Web do Apps Script na constante API_URL do arquivo index.html.');
+        setConnection(false, 'API não configurada');
+        return;
+      }
+      $('refreshBtn').disabled = true;
+      $('refreshBtn').textContent = '↻ Consultando…';
+      $('app').classList.add('loading');
+      try {
+        const response = await jsonp(API_URL);
+        if (!response || !response.sucesso) throw new Error(response && response.erro ? response.erro : 'A API retornou uma resposta inválida.');
+        baseData = Array.isArray(response.dados) ? response.dados : [];
+        updatedAt = response.atualizadoEm || new Date().toISOString();
+        $('updatedAt').textContent = 'Atualizado em ' + formatDate(updatedAt);
+        setConnection(true, 'Planilha conectada');
+        runAnalysis();
+        showToast(fmt.format(baseData.length) + ' registros carregados da planilha.');
+      } catch (error) {
+        setConnection(false, 'Falha na conexão');
+        showToast(error.message || 'Erro ao consultar a planilha.');
+      } finally {
+        $('app').classList.remove('loading');
+        $('refreshBtn').disabled = false;
+        $('refreshBtn').textContent = '↻ Atualizar base';
+      }
+    }
+
+    function exportExcel() {
+      if (!window.XLSX) {
+        showToast('A biblioteca de exportação Excel não carregou. Verifique sua conexão.');
+        return;
+      }
+      const suggested = analyzed.filter(p => p.sugerido).map(p => ({
+        'SKU': p.sku, 'DE/PARA': p.dePara, 'Descrição': p.descricao,
+        'Linha': p.linhaProduto, 'Classe': p.classe, 'Fase': p.faseProduto,
+        'Captação atual': p.saldoCaptacao, 'AS atual': p.saldoAS,
+        'Total atual': p.totalCalculado, 'Origem': p.origem, 'Destino': p.destino,
+        'Quantidade a movimentar': p.quantidadeMovimentar,
+        'Captação projetada': p.capProjetada, 'AS projetado': p.asProjetado,
+        'Desvio atual (p.p.)': Number(p.desvioPP.toFixed(2)), 'Motivo': p.motivo
+      }));
+      const all = analyzed.map(p => ({
+        'SKU': p.sku, 'DE/PARA': p.dePara, 'Descrição': p.descricao,
+        'Linha': p.linhaProduto, 'Classe': p.classe, 'Fase': p.faseProduto,
+        'Captação atual': p.saldoCaptacao, 'AS atual': p.saldoAS,
+        'Total atual': p.totalCalculado, 'Situação': p.sugerido ? 'Movimentação sugerida' : (p.critico ? 'Estoque zerado em um local' : (p.totalCalculado === 0 ? 'Sem saldo' : 'Sem ajuste')),
+        'Origem': p.origem, 'Destino': p.destino, 'Quantidade a movimentar': p.quantidadeMovimentar,
+        'Captação projetada': p.capProjetada, 'AS projetado': p.asProjetado,
+        'Desvio atual (p.p.)': Number(p.desvioPP.toFixed(2)), 'Motivo': p.motivo
+      }));
+      const summary = [
+        {Indicador:'SKUs analisados', Valor:analyzed.length},
+        {Indicador:'Produtos com movimentação', Valor:suggested.length},
+        {Indicador:'Unidades a movimentar', Valor:suggested.reduce((s,p)=>s+p.quantidadeMovimentar,0)},
+        {Indicador:'Estoque zerado em um local', Valor:analyzed.filter(p=>p.critico).length},
+        {Indicador:'Meta Captação', Valor:'60%'},
+        {Indicador:'Meta AS', Valor:'40%'},
+        {Indicador:'Tolerância aplicada', Valor:$('tolerance').value + ' p.p.'},
+        {Indicador:'Regra de estoque mínimo por local', Valor:'Sem sugestão quando Captação e AS tiverem 50 unidades ou mais cada'},
+        {Indicador:'Atualizado em', Valor:updatedAt ? formatDate(updatedAt) : '—'}
+      ];
+      const book = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.json_to_sheet(summary);
+      const wsPlan = XLSX.utils.json_to_sheet(suggested);
+      const wsAll = XLSX.utils.json_to_sheet(all);
+      wsSummary['!cols'] = [{wch:32},{wch:24}];
+      wsPlan['!cols'] = [{wch:13},{wch:13},{wch:44},{wch:16},{wch:16},{wch:18},{wch:16},{wch:12},{wch:12},{wch:12},{wch:12},{wch:22},{wch:18},{wch:18},{wch:18},{wch:60}];
+      wsAll['!cols'] = [{wch:13},{wch:13},{wch:44},{wch:16},{wch:16},{wch:18},{wch:16},{wch:12},{wch:12},{wch:28},{wch:12},{wch:12},{wch:22},{wch:18},{wch:18},{wch:18},{wch:60}];
+      XLSX.utils.book_append_sheet(book, wsSummary, 'Resumo');
+      XLSX.utils.book_append_sheet(book, wsPlan, 'Plano de movimentacao');
+      XLSX.utils.book_append_sheet(book, wsAll, 'Base analisada');
+      XLSX.writeFile(book, 'plano_balanceamento_estoque.xlsx');
+      showToast('Arquivo Excel gerado com o resumo, o plano e a base analisada.');
+    }
+
+    function formatDate(value) {
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('pt-BR');
+    }
+    function setConnection(ok, label) {
+      $('connectionText').textContent = label;
+      $('connectionDot').classList.toggle('ok', !!ok);
+    }
+    function showToast(message) {
+      const el = $('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => el.classList.add('hidden'), 5200);
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    $('refreshBtn').addEventListener('click', refreshData);
+    $('exportBtn').addEventListener('click', exportExcel);
+    $('tolerance').addEventListener('input', () => {
+      $('toleranceValue').textContent = $('tolerance').value + ' p.p.';
+      if (baseData.length) runAnalysis();
+    });
+    ['search','lineFilter','classFilter','phaseFilter','statusFilter'].forEach(id => {
+      $(id).addEventListener(id === 'search' ? 'input' : 'change', applyFilters);
+    });
+    $('directionTabs').addEventListener('click', e => {
+      const button = e.target.closest('button[data-direction]');
+      if (!button) return;
+      direction = button.dataset.direction;
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
+      applyFilters();
+    });
+    $('prevBtn').addEventListener('click', () => { currentPage = Math.max(1, currentPage - 1); renderTable(); });
+    $('nextBtn').addEventListener('click', () => { currentPage++; renderTable(); });
+    $('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      $('themeBtn').textContent = document.body.classList.contains('dark') ? '☀ Tema claro' : '☾ Tema escuro';
+    });
+
+    // Exposto para testes simples de regra no console do navegador.
+    window.analyzeProduct = analyzeProduct;
+    window.refreshBalanceamento = refreshData;
+  </script>
+</body>
+</html>
